@@ -42,7 +42,7 @@ internal static class TrafficCommand
 
             await Parallel.ForEachAsync(Enumerable.Range(1, sessions), new ParallelOptions { MaxDegreeOfParallelism = parallel }, async (i, ct) =>
             {
-                var conversation = conversations[Random.Shared.Next(conversations.Count)];
+                var conversation = conversations[(i - 1) % conversations.Count];   // round-robin: every batch covers every question type
                 var agent = new TravelAgent(bedrock, config);
                 var tools = new List<string>();
                 try

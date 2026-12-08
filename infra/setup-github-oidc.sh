@@ -17,6 +17,16 @@ if ! aws iam get-open-id-connect-provider --open-id-connect-provider-arn "$PROVI
   echo "Created GitHub OIDC provider"
 fi
 
+# GitHub's OIDC "sub" claim can carry immutable IDs: repo:<owner>@<owner-id>/<repo>@<repo-id>:ref:...
+# Trust that exact form (rename- and re-registration-proof) plus the legacy name-only form.
+SUBJECTS="\"repo:$REPO:*\""
+if IDS=$(gh api "repos/$REPO" --jq '"\(.owner.id) \(.id)"' 2>/dev/null); then
+  read -r OWNER_ID REPO_ID <<< "$IDS"
+  SUBJECTS="$SUBJECTS, \"repo:${REPO%%/*}@$OWNER_ID/${REPO##*/}@$REPO_ID:*\""
+else
+  echo "Warning: couldn't read repo IDs with gh; trusting only the name-only sub claim." >&2
+fi
+
 TRUST=$(cat <<EOF
 {
   "Version": "2012-10-17",
@@ -26,7 +36,7 @@ TRUST=$(cat <<EOF
     "Action": "sts:AssumeRoleWithWebIdentity",
     "Condition": {
       "StringEquals": { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
-      "StringLike":   { "token.actions.githubusercontent.com:sub": "repo:$REPO:*" }
+      "StringLike":   { "token.actions.githubusercontent.com:sub": [$SUBJECTS] }
     }
   }]
 }
@@ -55,8 +65,14 @@ POLICY=$(cat <<EOF
     {
       "Sid": "DriftCheckReadsResults",
       "Effect": "Allow",
-      "Action": ["logs:StartQuery", "logs:GetQueryResults"],
+      "Action": ["logs:StartQuery"],
       "Resource": "arn:aws:logs:$REGION:$ACCOUNT:log-group:/aws/bedrock-agentcore/evaluations/*"
+    },
+    {
+      "Sid": "DriftCheckReadsQueryResults",
+      "Effect": "Allow",
+      "Action": ["logs:GetQueryResults"],
+      "Resource": "*"
     }
   ]
 }

@@ -28,7 +28,7 @@ gh variable set AWS_EVAL_ROLE_ARN --body <role arn> --repo <owner>/<repo>
 ## Practical points
 
 - **Throttling.** Bedrock throttles parallel runs. Each case retries in a fresh session up to 3 times with back-off. Use
-  `--parallel 2` if you share the account. Do not run two gates at once in the same account and region.
+  `--parallel 2` if you share the account. Do not run two gates at once in the same account and region. The workflow uses `max-parallel: 1` for this reason.
 - **Same input, different path.** Use a low `temperature` in `agent.json` for gate runs when you need stability, and
   judge on means.
 - **Offline tests first.** `pytest` checks span shape, dataset consistency and tools with no AWS calls. Fast, free,

@@ -21,8 +21,8 @@ permissions:
   pull-requests: write  # post the scorecard comment
 
 concurrency:
-  group: agent-quality-${{ github.ref }}
-  cancel-in-progress: true
+  group: agent-quality-gate  # one gate at a time per repo: parallel gates on one account get throttled
+  cancel-in-progress: false
 
 jobs:
   evaluate:

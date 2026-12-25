@@ -30,6 +30,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 1  # one use case at a time: Bedrock throttles parallel runs on one account
       matrix:
         usecase: [refund_desk, claims_intake]
     steps:
@@ -51,7 +52,7 @@ jobs:
         run: pytest -q
 
       - name: Score the agent with AgentCore Evaluations
-        run: agent-evals gate -u ${{ matrix.usecase }} --report eval-report.md
+        run: agent-evals gate -u ${{ matrix.usecase }} --parallel 2 --report eval-report.md
 
       - name: Post scorecard on the PR
         if: always() && github.event_name == 'pull_request' && hashFiles('eval-report.md') != ''

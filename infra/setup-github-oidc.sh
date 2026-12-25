@@ -59,7 +59,7 @@ POLICY=$(cat <<EOF
     {
       "Sid": "ScoreWithBuiltInEvaluators",
       "Effect": "Allow",
-      "Action": ["bedrock-agentcore:Evaluate"],
+      "Action": ["bedrock-agentcore:Evaluate", "bedrock-agentcore:ListEvaluators"],
       "Resource": "*"
     },
     {

@@ -93,13 +93,27 @@ class AgentCoreEvaluator:
             region_name=region,
             config=Config(retries={"mode": "adaptive", "max_attempts": 8}),
         )
+        self._region = region
+        self._custom_ids: dict[str, str] | None = None
+
+    def _resolve(self, evaluator_id: str) -> str:
+        """Custom evaluators get a random suffix per account. Datasets name them 'Custom.<Name>'."""
+        if not evaluator_id.startswith("Custom."):
+            return evaluator_id
+        if self._custom_ids is None:
+            control = boto3.client("bedrock-agentcore-control", region_name=self._region)
+            self._custom_ids = {e["evaluatorName"]: e["evaluatorId"] for e in control.list_evaluators()["evaluators"]}
+        name = evaluator_id.removeprefix("Custom.")
+        if name not in self._custom_ids:
+            raise ValueError(f"Custom evaluator '{name}' not found. Run infra/create_custom_evaluators.py")
+        return self._custom_ids[name]
 
     def evaluate(
         self, evaluator_id: str, spans: list[dict], reference: ReferenceData | None = None
     ) -> list[EvaluationScore]:
         if not spans:
             raise ValueError("No spans to evaluate.")
-        request: dict[str, Any] = {"evaluatorId": evaluator_id, "evaluationInput": {"sessionSpans": spans}}
+        request: dict[str, Any] = {"evaluatorId": self._resolve(evaluator_id), "evaluationInput": {"sessionSpans": spans}}
         if reference is not None and (inputs := build_reference_inputs(spans, reference)):
             request["evaluationReferenceInputs"] = inputs
         response = self._client.evaluate(**request)
@@ -108,7 +122,7 @@ class AgentCoreEvaluator:
             ctx = r.get("context", {}).get("spanContext", {})
             scores.append(
                 EvaluationScore(
-                    evaluator_id=r.get("evaluatorId", evaluator_id),
+                    evaluator_id=evaluator_id,
                     value=r.get("value"),
                     label=r.get("label"),
                     explanation=r.get("explanation"),

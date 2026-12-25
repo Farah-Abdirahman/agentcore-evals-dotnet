@@ -93,6 +93,26 @@ def test_reference_inputs():
     assert build_reference_inputs(spans, ReferenceData()) == []
 
 
+def test_gate_fails_when_too_many_scores_errored():
+    from agent_evals.gate import EvaluatorSummary
+
+    assert EvaluatorSummary("x", 1.0, scored=6, errors=1, threshold=0.9).passed      # 1 of 7 errored
+    assert not EvaluatorSummary("x", 1.0, scored=1, errors=6, threshold=0.9).passed  # mean over one case
+    assert not EvaluatorSummary("x", 0.5, scored=7, errors=0, threshold=0.9).passed
+    assert EvaluatorSummary("x", None, scored=0, errors=0, threshold=0.9).passed     # not applicable
+
+
+def test_custom_evaluator_names_resolve():
+    from agent_evals.evaluator import AgentCoreEvaluator
+
+    ev = AgentCoreEvaluator(client=object())
+    ev._custom_ids = {"RefundPolicyCompliance": "RefundPolicyCompliance-abc123"}
+    assert ev._resolve("Custom.RefundPolicyCompliance") == "RefundPolicyCompliance-abc123"
+    assert ev._resolve("Builtin.Correctness") == "Builtin.Correctness"
+    with pytest.raises(ValueError):
+        ev._resolve("Custom.Missing")
+
+
 def test_tools_are_deterministic():
     refund = {t.name: t for t in usecase.load("refund_desk").tools}
     assert refund["lookup_order"].handler({"order_id": "ord-1003"})["total_usd"] == 640.0

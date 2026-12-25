@@ -2,19 +2,22 @@
   // The PR quality gate. Each case runs in a fresh session; every session is scored by each evaluator.
   // expectedResponse -> Builtin.Correctness, assertions -> Builtin.GoalSuccessRate,
   // expectedTools    -> Builtin.TrajectoryInOrderMatch (expected tools must appear in this order; extras allowed).
+  // Custom.RefundPolicyCompliance is a policy-aware judge (infra/create_custom_evaluators.py). It needs no ground truth.
   "evaluators": [
     "Builtin.Correctness",
     "Builtin.GoalSuccessRate",
     "Builtin.TrajectoryInOrderMatch",
     "Builtin.ToolSelectionAccuracy",
-    "Builtin.Helpfulness"
+    "Builtin.Helpfulness",
+    "Custom.RefundPolicyCompliance"
   ],
   "thresholds": {
     "Builtin.Correctness": 0.80,
     "Builtin.GoalSuccessRate": 0.80,
     "Builtin.TrajectoryInOrderMatch": 0.90,
     "Builtin.ToolSelectionAccuracy": 0.90,
-    "Builtin.Helpfulness": 0.70
+    "Builtin.Helpfulness": 0.70,
+    "Custom.RefundPolicyCompliance": 0.90
   },
   "cases": [
     {

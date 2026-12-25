@@ -30,9 +30,10 @@ One evaluation cannot cover an agent's life. Use three loops, each with a differ
 - **Loop 1 alone** is a vibe check.
 
 Observed in this repo: with the regressed `refund_desk` config, ground-truth **Correctness** (loop 2) drops to 0.62
-because the expected refund amount and action are known. Online **GoalSuccessRate** (loop 3) is the production
-signal, because it judges whether the session reached its goal without needing an answer key. Wire your alarm to
-that, and keep Correctness in the gate.
+because the expected refund amount and action are known. In loop 3 there is no answer key, and the built-in judges
+**did not move** (GoalSuccessRate stayed at 1.00) because they grade the agent against its own, weakened, prompt.
+Only a custom evaluator that carries the business policy caught it online (1.00 → 0.38). See
+[7. Production](07-production.md).
 
 ## Evaluator levels
 

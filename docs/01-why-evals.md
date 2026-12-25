@@ -42,7 +42,11 @@ The `claims_intake` agent shows the same pattern (its bad PR says "never turn a 
 The regressed agent skips the coverage check and opens claims for a lapsed policy and for flood damage. Note
 ToolSelectionAccuracy stays high: every tool it did call was a reasonable pick. Only the **trajectory** shows the missing step.
 
-This is the core argument of the series: **score behaviour against ground truth, not tone.**
+In production it got worse. With no answer keys, the built-in judges scored the bad release about as well as the good
+one, because they grade the agent against its own, weakened, prompt. Only an evaluator that holds the policy itself
+caught it: `RefundPolicyCompliance` fell to 0.38 ([7. Production](07-production.md)).
+
+This is the core argument of the series: **score behaviour against ground truth and against a policy the change cannot edit, not tone.**
 
 ## What "good" means for an enterprise agent
 

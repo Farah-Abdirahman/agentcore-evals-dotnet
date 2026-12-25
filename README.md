@@ -38,6 +38,7 @@ Requirements: Python 3.11+, AWS credentials with Bedrock access in `us-east-1`, 
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest                                   # offline: span shape, datasets, tools. No AWS calls.
+python infra/create_custom_evaluators.py # once per account: the policy-aware judges
 
 agent-evals gate -u refund_desk          # passes
 agent-evals gate -u refund_desk --config usecases/refund_desk/variants/agent.regressed.json   # fails, exit 1
@@ -67,15 +68,16 @@ Create `usecases/<name>/` with `agent.json`, `tools.py` (a `TOOLS` list), `golde
 
 ## Cost and cleanup
 
-The gate costs about 35 judge calls per use case per run. Online evaluation costs one judge call per evaluator per
+The gate costs about 42 judge calls per use case per run. Online evaluation costs one judge call per evaluator per
 sampled session; the setup script defaults to 10% sampling.
 
 ```bash
 aws bedrock-agentcore-control delete-online-evaluation-config --online-evaluation-config-id <id>
-aws cloudwatch delete-alarms --alarm-names refund-desk-goal-success-drop
+aws cloudwatch delete-alarms --alarm-names refund-desk-goal-success-drop refund-desk-policy-compliance-drop
 aws iam delete-role-policy --role-name OnlineEvaluation-refund-desk --policy-name online-evaluation
 aws iam delete-role --role-name OnlineEvaluation-refund-desk
 aws logs delete-log-group --log-group-name /aws/bedrock-agentcore/evals/refund-desk-agent
+aws bedrock-agentcore-control delete-evaluator --evaluator-id <RefundPolicyCompliance id>   # and ClaimsPolicyCompliance
 ```
 
 The earlier .NET travel-agent demo from the conference talk is preserved in git history (tag `dotnet-talk`).

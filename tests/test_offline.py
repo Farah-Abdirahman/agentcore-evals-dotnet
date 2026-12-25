@@ -113,6 +113,27 @@ def test_custom_evaluator_names_resolve():
         ev._resolve("Custom.Missing")
 
 
+def test_throttled_judge_result_is_retried(monkeypatch):
+    import agent_evals.evaluator as ev_mod
+
+    monkeypatch.setattr(ev_mod.time, "sleep", lambda s: None)
+    replies = [
+        {"evaluationResults": [{"evaluatorId": "x", "errorCode": "ThrottlingException", "errorMessage": "slow down"}]},
+        {"evaluationResults": [{"evaluatorId": "x", "value": 1.0}]},
+    ]
+
+    class Client:
+        calls = 0
+
+        def evaluate(self, **kw):
+            Client.calls += 1
+            return replies.pop(0)
+
+    spans = [{"attributes": {"session.id": "s", "gen_ai.operation.name": "invoke_agent"}, "traceId": "t", "startTimeUnixNano": 1}]
+    scores = ev_mod.AgentCoreEvaluator(client=Client()).evaluate("Builtin.Helpfulness", spans)
+    assert Client.calls == 2 and scores[0].value == 1.0 and not scores[0].failed
+
+
 def test_tools_are_deterministic():
     refund = {t.name: t for t in usecase.load("refund_desk").tools}
     assert refund["lookup_order"].handler({"order_id": "ord-1003"})["total_usd"] == 640.0

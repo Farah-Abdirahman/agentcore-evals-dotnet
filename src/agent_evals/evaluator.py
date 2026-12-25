@@ -1,6 +1,7 @@
 """Thin wrapper over the AgentCore Evaluate API (on-demand, synchronous LLM-as-a-judge scoring)."""
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -116,7 +117,14 @@ class AgentCoreEvaluator:
         request: dict[str, Any] = {"evaluatorId": self._resolve(evaluator_id), "evaluationInput": {"sessionSpans": spans}}
         if reference is not None and (inputs := build_reference_inputs(spans, reference)):
             request["evaluationReferenceInputs"] = inputs
-        response = self._client.evaluate(**request)
+        # A throttled judge model comes back as a result with errorCode, not as an API error,
+        # so the SDK's own retries never see it. Retry those here.
+        for attempt in range(5):
+            response = self._client.evaluate(**request)
+            throttled = any(r.get("errorCode") == "ThrottlingException" for r in response.get("evaluationResults", []))
+            if not throttled or attempt == 4:
+                break
+            time.sleep(5 * 2**attempt)
         scores = []
         for r in response.get("evaluationResults", []):
             ctx = r.get("context", {}).get("spanContext", {})

@@ -1,6 +1,6 @@
-# DEMO 2 — fail the pull request when agent quality drops.
+# Loop 2: fail the pull request when agent quality drops.
 #
-# Runs the golden dataset against the agent config in the PR, scores every session with
+# For each use case, runs the golden dataset against the agent config in the PR, scores every session with
 # Amazon Bedrock AgentCore Evaluations, posts the scorecard on the PR and fails the check below threshold.
 # Make this check "required" in branch protection and a bad prompt can't be merged.
 #
@@ -11,9 +11,8 @@ name: Agent quality gate
 on:
   pull_request:
     paths:
-      - "config/**"
+      - "usecases/**"
       - "src/**"
-      - "evals/**"
   workflow_dispatch:
 
 permissions:
@@ -22,40 +21,42 @@ permissions:
   pull-requests: write  # post the scorecard comment
 
 concurrency:
-  group: agent-quality-${{ github.ref }}
-  cancel-in-progress: true
+  group: agent-quality-gate  # one gate at a time per repo: parallel gates on one account get throttled
+  cancel-in-progress: false
 
 jobs:
   evaluate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1  # one use case at a time: Bedrock throttles parallel runs on one account
+      matrix:
+        usecase: [refund_desk, claims_intake]
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-python@v5
         with:
-          dotnet-version: "10.0.x"
+          python-version: "3.12"
+          cache: pip
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_EVAL_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
 
-      - name: Build
-        run: dotnet build src/Jozi.TravelAgent.Evals -c Release
+      - run: pip install -e ".[dev]"
+
+      - name: Offline tests (no AWS calls)
+        run: pytest -q
 
       - name: Score the agent with AgentCore Evaluations
-        id: gate
-        run: >
-          dotnet run --project src/Jozi.TravelAgent.Evals -c Release --no-build --
-          gate
-          --config config/agent.json
-          --dataset evals/golden-dataset.json
-          --report eval-report.md
+        run: agent-evals gate -u ${{ matrix.usecase }} --parallel 2 --report eval-report.md
 
       - name: Post scorecard on the PR
         if: always() && github.event_name == 'pull_request' && hashFiles('eval-report.md') != ''
         uses: marocchino/sticky-pull-request-comment@v2
         with:
-          header: agent-quality-gate
+          header: agent-quality-gate-${{ matrix.usecase }}
           path: eval-report.md

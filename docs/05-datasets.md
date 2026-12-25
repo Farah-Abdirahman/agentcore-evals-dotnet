@@ -41,6 +41,6 @@ loop 3 finds a bad session, add it as a case (see [7. Production](07-production.
 ## Thresholds
 
 `thresholds` sets one mean per evaluator. Tool-call evaluators are skipped for a case with no tool calls (nothing to
-score). A case that **errors** counts as a failure, not as a pass.
+score). Errors (a throttled call, a failed agent run) are listed in the report. An evaluator fails the gate when more than 20% of its scores errored, so a mean over too few cases never passes.
 
 Next: [6. The CI gate](06-ci-gate.md)

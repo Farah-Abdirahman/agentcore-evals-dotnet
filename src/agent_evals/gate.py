@@ -26,6 +26,8 @@ from .usecase import UseCase, load_json
 # Tool-call evaluators score each execute_tool span. With no tool calls there is nothing to score
 # (skipping a tool is caught by the trajectory evaluator instead).
 TOOL_CALL_EVALUATORS = {"Builtin.ToolSelectionAccuracy", "Builtin.ToolParameterAccuracy"}
+# An evaluator fails the gate when more than this share of its scores errored (throttling, failed agent runs).
+MAX_ERROR_SHARE = 0.2
 console = Console()
 
 
@@ -58,6 +60,9 @@ class EvaluatorSummary:
     def passed(self) -> bool:
         if self.scored == 0:  # nothing scored and nothing failed = not applicable
             return self.errors == 0
+        # Too many errors means the mean covers too little of the dataset to trust.
+        if self.errors > MAX_ERROR_SHARE * (self.scored + self.errors):
+            return False
         return self.mean >= self.threshold
 
 
@@ -149,6 +154,11 @@ def markdown_report(config_path: str, cfg: AgentConfig, uc: UseCase, summaries, 
             + " |"
         )
     lines += ["", "</details>"]
+    errors = [(r.case_id, s) for r in results for s in r.scores if s.failed]
+    if errors:
+        lines += ["", "### Evaluation errors"]
+        for case_id, s in errors[:10]:
+            lines.append(f"- **{case_id}** · {short(s.evaluator_id)}: {s.error_code}: {truncate(s.error_message or '', 200)}")
     worst = sorted(
         ((r.case_id, s) for r in results for s in r.scores if not s.failed and s.value is not None and s.value < 0.7),
         key=lambda x: x[1].value,

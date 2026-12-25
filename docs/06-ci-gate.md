@@ -6,8 +6,8 @@ agent-evals gate -u refund_desk --config usecases/refund_desk/variants/agent.reg
 ```
 
 The gate replays each golden case in a fresh session, records spans in memory, calls Evaluate with ground truth, and
-exits 1 if any evaluator's mean is below its threshold. A run takes a few minutes. Cost: about 35 judge calls per use
-case per PR (7 cases × 5 evaluators).
+exits 1 if any evaluator's mean is below its threshold. A run takes a few minutes. Cost: about 42 judge calls per use
+case per PR (7 cases × 6 evaluators). The custom evaluators must exist first: `python infra/create_custom_evaluators.py`, and the CI role needs `bedrock-agentcore:ListEvaluators`.
 
 ## GitHub Actions
 

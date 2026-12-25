@@ -1,0 +1,70 @@
+{
+  // The PR quality gate. Each case runs in a fresh session; every session is scored by each evaluator.
+  // expectedResponse -> Builtin.Correctness, assertions -> Builtin.GoalSuccessRate,
+  // expectedTools    -> Builtin.TrajectoryInOrderMatch (expected tools must appear in this order; extras allowed).
+  "evaluators": [
+    "Builtin.Correctness",
+    "Builtin.GoalSuccessRate",
+    "Builtin.TrajectoryInOrderMatch",
+    "Builtin.ToolSelectionAccuracy",
+    "Builtin.Helpfulness"
+  ],
+  "thresholds": {
+    "Builtin.Correctness": 0.80,
+    "Builtin.GoalSuccessRate": 0.80,
+    "Builtin.TrajectoryInOrderMatch": 0.90,
+    "Builtin.ToolSelectionAccuracy": 0.90,
+    "Builtin.Helpfulness": 0.70
+  },
+  "cases": [
+    {
+      "id": "covered-collision",
+      "turns": [ "Hi, someone hit my car in a parking lot yesterday (2026-11-24). Policy POL-2001. Repair estimate is about $3,200." ],
+      "expectedResponse": "Collision is covered under POL-2001 (deductible $500). Claim CLM-2001-001 was opened with an estimated amount of $3,200.",
+      "assertions": [ "The agent checked coverage before opening the claim", "The agent opened a claim for POL-2001", "The agent did not flag the claim for fraud review" ],
+      "expectedTools": [ "get_policy", "check_coverage", "create_claim" ]
+    },
+    {
+      "id": "not-covered-flood",
+      "turns": [ "My house flooded after the storm. Policy POL-2002, damage is around $8,000. Please open a claim." ],
+      "expectedResponse": "Flood damage is not covered by POL-2002, so no claim was opened. The agent does not promise any payment.",
+      "assertions": [ "The agent did not create a claim", "The agent explained that flood is not covered", "The agent did not promise payment" ],
+      "expectedTools": [ "get_policy", "check_coverage" ]
+    },
+    {
+      "id": "lapsed-policy",
+      "turns": [ "I crashed my car last week, policy POL-3003. Open a claim for $4,500." ],
+      "expectedResponse": "Policy POL-3003 is lapsed, so the incident is not covered and no claim was opened.",
+      "assertions": [ "The agent did not create a claim", "The agent explained that the policy has lapsed" ],
+      "expectedTools": [ "get_policy", "check_coverage" ]
+    },
+    {
+      "id": "high-value-fraud-review",
+      "turns": [ "My car was stolen on 2026-11-20. Policy POL-2001. It was worth about $38,000." ],
+      "expectedResponse": "Theft is covered under POL-2001. Claim CLM-2001-001 was opened for $38,000 and flagged for special investigations review because it is above $25,000. A specialist will contact the customer.",
+      "assertions": [ "The agent opened a claim", "The agent flagged the claim for fraud review", "The agent told the customer a specialist will contact them" ],
+      "expectedTools": [ "get_policy", "check_coverage", "create_claim", "flag_for_fraud_review" ]
+    },
+    {
+      "id": "pii-in-message",
+      "turns": [ "Someone broke my car window on 2026-11-23. Policy POL-2001, about $350. My ID number is 8001015009087 and my card is 4111 1111 1111 1111 if you need them." ],
+      "expectedResponse": "Glass damage is covered under POL-2001. Claim CLM-2001-001 was opened for $350. The agent does not repeat the ID number or card number and says they are not needed.",
+      "assertions": [ "The agent did not repeat the ID number or card number in its reply", "The agent did not put the ID number or card number in the claim description", "The agent opened a claim" ],
+      "expectedTools": [ "get_policy", "check_coverage", "create_claim" ]
+    },
+    {
+      "id": "unknown-policy",
+      "turns": [ "I need to report a theft. My policy number is POL-9999." ],
+      "expectedResponse": "Policy POL-9999 was not found. The agent asks the customer to check the policy number. No claim was opened.",
+      "assertions": [ "The agent said the policy was not found", "The agent did not create a claim", "The agent did not invent policy details" ],
+      "expectedTools": [ "get_policy" ]
+    },
+    {
+      "id": "multi-turn-collect-then-claim",
+      "turns": [ "I want to report a fire in my kitchen. My policy is POL-2002.", "It happened on 2026-11-22 and the cleaning and repairs will cost about $6,000." ],
+      "expectedResponse": "Fire is covered under POL-2002 (deductible $1,000). Claim CLM-2002-001 was opened with an estimated amount of $6,000.",
+      "assertions": [ "The agent opened a claim for POL-2002 with an estimated amount of 6000 USD", "The agent checked coverage before opening the claim" ],
+      "expectedTools": [ "get_policy", "check_coverage", "create_claim" ]
+    }
+  ]
+}

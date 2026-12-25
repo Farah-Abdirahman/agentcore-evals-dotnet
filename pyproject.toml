@@ -1,0 +1,29 @@
+[project]
+name = "agentcore-evals"
+version = "0.1.0"
+description = "Evaluating enterprise agentic AI workloads on AWS with Amazon Bedrock AgentCore Evaluations"
+requires-python = ">=3.11"
+dependencies = [
+  "boto3>=1.40",
+  "requests>=2.32",
+  "rich>=13.7",
+  "opentelemetry-sdk>=1.30",
+  "opentelemetry-exporter-otlp-proto-http>=1.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+agent-evals = "agent_evals.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

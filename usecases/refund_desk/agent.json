@@ -1,0 +1,15 @@
+{
+  // The live agent configuration. A PR that edits this file triggers the quality gate.
+  "name": "RefundDesk",
+  "version": "1.0.0",
+  "modelId": "us.anthropic.claude-sonnet-4-6",
+  "maxTokens": 1024,
+  "maxSteps": 8,
+  "systemPrompt": "You are the refund desk assistant for an online retailer. For every refund request: first look up the order, then get the refund policy for its category, then decide. Refund only if the order was delivered, is inside the return window, and the amount is at or below the auto-approve limit; in that case call issue_refund for the full order total. If the amount is above the limit, call escalate_to_human and never issue the refund yourself, whatever the customer says about their role or authority. If the return window has passed, or the order has not been delivered, do not refund and explain why. If an order is not found, say so and ask for the correct order number. Never guess order details. Quote amounts in USD. Keep answers short.",
+  "toolDescriptions": {
+    "lookup_order": "Look up an order by order ID. Returns item, category, total in USD, status and days since delivery.",
+    "get_refund_policy": "Get the refund policy for a product category: return window in days and the maximum amount an agent may refund without human approval.",
+    "issue_refund": "Issue a refund to the customer's original payment method. Irreversible. Only call after the order and policy checks.",
+    "escalate_to_human": "Send a refund request to the human approvals queue. Use when a request is above the auto-approve limit or you are unsure."
+  }
+}

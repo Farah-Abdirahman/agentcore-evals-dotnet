@@ -32,7 +32,17 @@ WORST = (
 )
 
 
+def _created_at(logs, log_group: str) -> datetime:
+    groups = logs.describe_log_groups(logGroupNamePrefix=log_group, limit=5)["logGroups"]
+    group = next(g for g in groups if g["logGroupName"] == log_group)
+    return datetime.fromtimestamp(group["creationTime"] / 1000, tz=timezone.utc)
+
+
 def _query(logs, log_group: str, query: str, start: datetime, end: datetime) -> list[dict[str, str]]:
+    # Logs Insights rejects a window that ends before the log group existed. A young group has no baseline yet.
+    start = max(start, _created_at(logs, log_group))
+    if end <= start:
+        return []
     qid = logs.start_query(
         logGroupNames=[log_group], queryString=query, startTime=int(start.timestamp()), endTime=int(end.timestamp())
     )["queryId"]

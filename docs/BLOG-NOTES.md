@@ -45,14 +45,15 @@ Loop 3, online, `refund_desk`, 100% sampling:
 | Evaluator | Good release | Bad release |
 |---|---:|---:|
 | Builtin.Correctness | 1.00 | 0.97 |
-| Builtin.GoalSuccessRate | 0.88 | 1.00 |
+| Builtin.GoalSuccessRate | 0.81 to 0.88 | 1.00 |
 | Builtin.Helpfulness | 0.81 | 0.84 |
 | Builtin.ToolSelectionAccuracy | 1.00 | 0.90 |
 | RefundPolicyCompliance (custom) | not measured | 0.38 |
 
 **Say this plainly in the post:** one run each, 7 cases, so the exact digits move between runs. The direction does not.
-The "good release" has no custom-judge score online because the custom judge was added after that traffic ran.
-Re-run good traffic with the custom judge on if you want a clean before/after (about 10 minutes).
+A clean second online run (fresh log group, custom judge on from the start, 16 sessions per release) gave:
+Correctness 1.00 → 0.97, GoalSuccessRate 0.81 → 1.00, Helpfulness 0.79 → 0.83, ToolSelectionAccuracy 1.00 → 0.92,
+**RefundPolicyCompliance 1.00 → 0.35**. Same pattern, so the finding holds across two runs.
 
 ## Lessons that are worth a section each
 

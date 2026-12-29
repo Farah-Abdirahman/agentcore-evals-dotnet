@@ -30,7 +30,7 @@ AgentCore Evaluations only reads **spans**, so the same approach works with Stra
 7. [Watch production](docs/07-production.md)
 8. [Enterprise concerns](docs/08-enterprise.md)
 
-Running a live demo: [DEMO.md](DEMO.md). Writing about it: [docs/BLOG-NOTES.md](docs/BLOG-NOTES.md).
+Running a live demo: [DEMO.md](DEMO.md), `scripts/demo.sh`, or the offline page `demo/index.html`. Writing about it: [docs/BLOG-NOTES.md](docs/BLOG-NOTES.md).
 
 ## Quick start
 

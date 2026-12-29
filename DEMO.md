@@ -1,5 +1,13 @@
 # Demo script (about 15 minutes)
 
+Three ways to run it:
+
+| Way | Command |
+|---|---|
+| Guided, with pauses | `scripts/demo.sh` (add `--auto` to rehearse, `--offline` for no AWS) |
+| Loop 3 included | `RESULTS_LOG_GROUP=<results log group> SERVICE_NAME=<service> scripts/demo.sh` |
+| Backup if the network fails | open `demo/index.html` (offline page with real results and the diagram) |
+
 Story: **a harmless-looking prompt edit makes a refund agent pay money it should not. Nothing crashes. The
 Helpfulness score goes up.** You show how the three loops catch it.
 

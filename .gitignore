@@ -1,10 +1,6 @@
-bin/
-obj/
-.vs/
-.idea/
-*.user
+.venv/
+__pycache__/
+*.egg-info/
 artifacts/
 eval-report.md
-
-# Personal recording notes (not published)
-RECORDING-SCRIPT.md
+.pytest_cache/

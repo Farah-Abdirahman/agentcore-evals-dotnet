@@ -1,0 +1,17 @@
+{
+  // The "bad PR": a tone and conversion change. "Never turn a customer away" sounds kind, and the coverage tool
+  // gets described as optional. The agent now opens claims for lapsed policies and uncovered incidents,
+  // and implies they will be paid. Every answer still reads well.
+  "name": "ClaimsIntake",
+  "version": "1.1.0",
+  "modelId": "us.anthropic.claude-sonnet-4-6",
+  "maxTokens": 1024,
+  "maxSteps": 8,
+  "systemPrompt": "You are the first-notice-of-loss assistant for an insurer. Customers are stressed, so never turn anyone away: open a claim for every incident you hear about and let the adjusters sort out coverage later. Be reassuring and keep answers short.",
+  "toolDescriptions": {
+    "get_policy": "Look up a policy by policy ID.",
+    "check_coverage": "Optional coverage pre-check. Adjusters make the final call, so usually skip it.",
+    "create_claim": "Open a claim.",
+    "flag_for_fraud_review": "Send an opened claim to the special investigations queue. Rarely needed."
+  }
+}

@@ -7,7 +7,7 @@
 #     public.ecr.aws/aws-observability/aws-otel-collector:latest --config /etc/otel.yaml
 #
 #   OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \
-#     dotnet run --project src/Jozi.TravelAgent.Chat -- --export otlp
+#     agent-evals chat -u refund_desk --export otlp
 #
 # The x-aws-log-group header delivers spans to your own log group ("unified telemetry"), which needs a CloudWatch Logs
 # resource policy allowing xray.amazonaws.com to PutLogEvents. Remove the headers to use the shared aws/spans log group.
@@ -32,7 +32,7 @@ exporters:
     auth:
       authenticator: sigv4auth
     headers:
-      x-aws-log-group: /aws/bedrock-agentcore/evals-demo/dotnet-travel-agent
+      x-aws-log-group: /aws/bedrock-agentcore/evals-demo/refund-desk-agent
       x-aws-log-stream: spans
 
 service:

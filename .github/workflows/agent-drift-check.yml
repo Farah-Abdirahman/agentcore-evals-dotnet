@@ -1,4 +1,4 @@
-# DEMO 3 (optional) — scheduled drift check over online-evaluation results.
+# Loop 3 (optional): scheduled drift check over online-evaluation results.
 # Fails (and notifies watchers) when production scores drop versus the previous 24 hours.
 # For paging, prefer the CloudWatch alarm created by infra/setup-online-eval.sh; this job is the human-readable report.
 
@@ -19,17 +19,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-python@v5
         with:
-          dotnet-version: "10.0.x"
+          python-version: "3.12"
+          cache: pip
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_EVAL_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+      - run: pip install -e .
       - name: Compare the last hour with the previous 24 hours
         run: >
-          dotnet run --project src/Jozi.TravelAgent.Evals -c Release --
-          drift
+          agent-evals drift
           --results-log-group "${{ vars.ONLINE_EVAL_RESULTS_LOG_GROUP }}"
           --recent-minutes 60
           --baseline-hours 24

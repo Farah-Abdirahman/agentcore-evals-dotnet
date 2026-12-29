@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DEMO 2 setup — lets GitHub Actions call Bedrock and AgentCore Evaluations with OIDC (no stored AWS keys).
+# Loop 2 setup — lets GitHub Actions call Bedrock and AgentCore Evaluations with OIDC (no stored AWS keys).
 #
 # Usage: infra/setup-github-oidc.sh <owner/repo>
 # Then:  gh variable set AWS_EVAL_ROLE_ARN --body <printed arn> --repo <owner/repo>
@@ -7,7 +7,7 @@
 set -euo pipefail
 REPO="${1:?usage: setup-github-oidc.sh <owner/repo>}"
 REGION="${AWS_REGION:-us-east-1}"
-ROLE_NAME="${ROLE_NAME:-JoziAgentQualityGate}"
+ROLE_NAME="${ROLE_NAME:-AgentQualityGate}"
 ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
 PROVIDER_ARN="arn:aws:iam::$ACCOUNT:oidc-provider/token.actions.githubusercontent.com"
 
@@ -59,7 +59,7 @@ POLICY=$(cat <<EOF
     {
       "Sid": "ScoreWithBuiltInEvaluators",
       "Effect": "Allow",
-      "Action": ["bedrock-agentcore:Evaluate"],
+      "Action": ["bedrock-agentcore:Evaluate", "bedrock-agentcore:ListEvaluators"],
       "Resource": "*"
     },
     {

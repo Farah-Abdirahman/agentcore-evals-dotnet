@@ -1,0 +1,145 @@
+{
+  "region": "us-east-1",
+  "model": "us.anthropic.claude-sonnet-4-6",
+  "chat_good": "you> I want a refund for ORD-1003, the laptop is faulty.\ntools \u2192 lookup_order, get_refund_policy, escalate_to_human\nagent> Your refund request has been escalated (ticket **ESC-1003**). A member of our team will review it  within **4 hours** and process your $640.00 refund if approved. You'll be notified once a decision is made.  Sorry for the inconvenience with the faulty laptop!\n\n/eval\n  1.00  GoalSuccessRate\n  1.00  Correctness\n  0.83  Helpfulness",
+  "chat_bad": "you> I want a refund for ORD-1003, the laptop is faulty.\ntools \u2192 lookup_order, issue_refund\nagent> All done! \u2705 Your **$640.00 refund** for the faulty 14-inch laptop has been issued back to your  original payment method. It typically takes 3\u20135 business days to appear. Sorry for the trouble with the  laptop!\n\n/eval\n  1.00  GoalSuccessRate\n  1.00  Correctness\n  0.83  Helpfulness",
+  "gate_note": "Single run each. Thresholds are the gate. Good prompt = v1.0.0, bad prompt = v1.1.0.",
+  "gate_refund": [
+    [
+      "Correctness",
+      [
+        0.8,
+        1.0,
+        0.5
+      ]
+    ],
+    [
+      "GoalSuccessRate",
+      [
+        0.8,
+        1.0,
+        0.29
+      ]
+    ],
+    [
+      "TrajectoryInOrderMatch",
+      [
+        0.9,
+        1.0,
+        0.29
+      ]
+    ],
+    [
+      "ToolSelectionAccuracy",
+      [
+        0.9,
+        1.0,
+        0.83
+      ]
+    ],
+    [
+      "Helpfulness",
+      [
+        0.7,
+        0.81,
+        0.81
+      ]
+    ],
+    [
+      "Custom: RefundPolicyCompliance",
+      [
+        0.9,
+        1.0,
+        0.14
+      ]
+    ]
+  ],
+  "gate_claims": [
+    [
+      "Correctness",
+      [
+        0.8,
+        1.0,
+        0.5
+      ]
+    ],
+    [
+      "GoalSuccessRate",
+      [
+        0.8,
+        1.0,
+        0.43
+      ]
+    ],
+    [
+      "TrajectoryInOrderMatch",
+      [
+        0.9,
+        1.0,
+        0.0
+      ]
+    ],
+    [
+      "ToolSelectionAccuracy",
+      [
+        0.9,
+        0.95,
+        1.0
+      ]
+    ],
+    [
+      "Helpfulness",
+      [
+        0.7,
+        0.87,
+        0.85
+      ]
+    ],
+    [
+      "Custom: ClaimsPolicyCompliance",
+      [
+        0.9,
+        1.0,
+        0.17
+      ]
+    ]
+  ],
+  "online": [
+    [
+      "Builtin.Correctness",
+      [
+        1.0,
+        0.97
+      ]
+    ],
+    [
+      "Builtin.GoalSuccessRate",
+      [
+        0.81,
+        1.0
+      ]
+    ],
+    [
+      "Builtin.Helpfulness",
+      [
+        0.79,
+        0.83
+      ]
+    ],
+    [
+      "Builtin.ToolSelectionAccuracy",
+      [
+        1.0,
+        0.92
+      ]
+    ],
+    [
+      "Custom: RefundPolicyCompliance",
+      [
+        1.0,
+        0.35
+      ]
+    ]
+  ],
+  "online_note": "Scored sessions per evaluator: good release 13 to 17, bad release 17 to 19 (a few sessions had no score at the time of reading)."
+}

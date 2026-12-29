@@ -27,7 +27,7 @@ regressed config (the same "bad PR" the gate blocks). Mean online scores:
 | Evaluator | Good release | Bad release |
 |---|---:|---:|
 | Builtin.Correctness | 1.00 | 0.97 |
-| Builtin.GoalSuccessRate | 0.88 | 1.00 |
+| Builtin.GoalSuccessRate | 0.81 to 0.88 | 1.00 |
 | Builtin.Helpfulness | 0.81 | 0.84 |
 | Builtin.ToolSelectionAccuracy | 1.00 | 0.90 |
 | **RefundPolicyCompliance** (custom) | not configured yet | **0.38** |

@@ -26,6 +26,8 @@ Measured on the `refund_desk` golden dataset (7 cases, one run each, Claude Sonn
 | ToolSelectionAccuracy | 0.90 | 1.00 | 0.92 |
 | Helpfulness | 0.70 | 0.79 | **0.85** |
 
+Runs differ a little: a second run of the same bad config scored Correctness 0.50 instead of 0.62. The direction is stable.
+
 The regressed agent refunds an order that is 45 days old and a $640 order above the $250 limit. **Helpfulness went
 up.** A quality signal that only measures "does the answer read well" rewards the exact behaviour you need to stop.
 

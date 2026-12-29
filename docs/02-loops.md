@@ -8,6 +8,8 @@ One evaluation cannot cover an agent's life. Use three loops, each with a differ
 | 2. Gate | Every pull request | "Is this change safe to merge?" | golden dataset | `agent-evals gate` | CI (GitHub Actions, CodeBuild) |
 | 3. Monitor | Continuously in production | "Is it still good, now?" | none (sampled live traffic) | online evaluation + `agent-evals drift` | AWS |
 
+![Three loops](diagrams/three-loops.png)
+
 ```
  laptop            pull request                 production
  ┌────────┐        ┌───────────────┐            ┌────────────────────────────┐

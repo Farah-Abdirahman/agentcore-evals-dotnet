@@ -17,6 +17,8 @@ Two enterprise use cases, three evaluation loops, one small Python package.
 No agent framework is used on purpose: the agent is a Bedrock Converse loop plus about 30 lines of OpenTelemetry.
 AgentCore Evaluations only reads **spans**, so the same approach works with Strands, LangGraph or your own code.
 
+![Three evaluation loops on AWS](docs/diagrams/three-loops.png)
+
 ## The blog series
 
 1. [Why agent evaluation is not model evaluation](docs/01-why-evals.md)
@@ -27,6 +29,8 @@ AgentCore Evaluations only reads **spans**, so the same approach works with Stra
 6. [Gate pull requests](docs/06-ci-gate.md)
 7. [Watch production](docs/07-production.md)
 8. [Enterprise concerns](docs/08-enterprise.md)
+
+Running a live demo: [DEMO.md](DEMO.md). Writing about it: [docs/BLOG-NOTES.md](docs/BLOG-NOTES.md).
 
 ## Quick start
 
